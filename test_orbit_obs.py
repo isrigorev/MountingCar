@@ -703,25 +703,15 @@ class TestPlanetFeaturesWithSun:
 
     def test_new_features_shape(self, norm):
         p = make_planet()
-        f = planet_features(p, norm, 0, 0, 0, 0, 0, 0, False, False)
+        f = planet_features(p, norm, 0, 0, 0, 0, 0, 0)
         assert f.shape == (F_P,)
-        assert F_P == 19
+        assert F_P == 17
 
     def test_dist_to_sun_feature(self, norm):
         p = make_planet(x=510, y=500)
-        f = planet_features(p, norm, 0, 0, 0, 0, 0, 0, False, False)
+        f = planet_features(p, norm, 0, 0, 0, 0, 0, 0)
         # 510, 500 → расстояние до центра 10
         assert abs(f[16] - 10.0 / norm.diag) < 1e-6
-
-    def test_blocked_flags(self, norm):
-        p = make_planet()
-        f1 = planet_features(p, norm, 0, 0, 0, 0, 0, 0, True, False)
-        assert f1[17] == 1.0
-        assert f1[18] == 0.0
-
-        f2 = planet_features(p, norm, 0, 0, 0, 0, 0, 0, False, True)
-        assert f2[17] == 0.0
-        assert f2[18] == 1.0
 
 
 class TestFleetFeaturesWithSun:

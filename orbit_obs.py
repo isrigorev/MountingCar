@@ -29,7 +29,7 @@ import torch.nn as nn
 # Constants
 # ============================================================
 
-F_P = 19           # planet features +dist_to_sun, +blocked_from_me, +blocked_from_enemy
+F_P = 17           # planet features +dist_to_sun
 F_F = 10             # fleet features +dist_to_sun
 F_G = 9              # global features
 MAX_PLAYERS = 4.0
@@ -111,8 +111,6 @@ class Normalizer:
         self.sun_y = float(sun_y) if sun_y is not None else self.cy
         self.sun_radius = float(sun_radius)
         self.sun_radius_norm = self.sun_radius / self.half_diag
-
-    # ... существующие xy, ships, prod, radius, dist, time без изменений ...
 
     # ---- базовые нормировки ----
 
@@ -222,8 +220,6 @@ def planet_features(p: PlanetRaw, norm: Normalizer,
         norm.ships(threat_in),                   # 14
         norm.ships(reinforce_in),                # 15
         norm.dist_to_sun_norm(p.x, p.y),         # 16: dist to sun
-        float(blocked_from_me),                  # 17: sun on path my-centroid→p
-        float(blocked_from_enemy),               # 18: sun on path enemy-centroid→p
     ], dtype=np.float32)
 
 
@@ -424,8 +420,7 @@ def build_observation(state, norm: Normalizer, my_owner: int = 1) -> Observation
     planet_feats = (
         np.stack([
             planet_features(p, norm, my_cx, my_cy, enemy_cx, enemy_cy,
-                            threat[p.id], reinforce[p.id],
-                            blocked_me[i], blocked_enemy[i])
+                            threat[p.id], reinforce[p.id])
             for i, p in enumerate(planets)
         ])
         if planets else np.zeros((0, F_P), dtype=np.float32)
